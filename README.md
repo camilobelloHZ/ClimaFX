@@ -1,4 +1,4 @@
-# ClimaFX - Aplicación de Escritorio Profesional
+# ClimaFX - Aplicación de Escritorio para Windows
 
 Aplicación de escritorio para Windows construida con C# y .NET 8 que demuestra buenas prácticas de desarrollo, seguridad y pruebas unitarias.
 
