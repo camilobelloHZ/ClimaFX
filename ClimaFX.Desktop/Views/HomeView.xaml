@@ -1,0 +1,102 @@
+﻿<UserControl x:Class="ClimaFX.Desktop.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Contenido principal centrado -->
+            <StackPanel Grid.Row="0"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Margin="40,40,40,20">
+
+                <!-- Logo y título -->
+                <Border Width="80" Height="80" CornerRadius="40" Margin="0,0,0,22"
+                        HorizontalAlignment="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#0D47A1" Offset="0"/>
+                            <GradientStop Color="#42A5F5" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <TextBlock Text="CF" FontSize="28" FontWeight="Bold" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+
+                <TextBlock Text="Bienvenido a ClimaFX"
+                           FontSize="28" FontWeight="Bold"
+                           Foreground="#ECEFF4"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,8"/>
+
+                <TextBlock Text="Tu asistente global de clima y divisas en tiempo real"
+                           FontSize="14" Foreground="#90A4AE"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,40"/>
+
+                <!-- Selector de funcionalidad -->
+                <TextBlock Text="¿Qué deseas consultar hoy?"
+                           FontSize="13" Foreground="#607D8B"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,24"/>
+
+                <!-- Tarjetas de navegación -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+
+                    <!-- Tarjeta Clima -->
+                    <Button Style="{StaticResource FeatureCard}"
+                            Command="{Binding GoToWeatherCommand}">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="🌤" FontSize="42"
+                                       HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                            <TextBlock Text="Clima" FontSize="18" FontWeight="Bold"
+                                       Foreground="#ECEFF4" HorizontalAlignment="Center"
+                                       Margin="0,0,0,10"/>
+                            <TextBlock FontSize="12" Foreground="#90A4AE"
+                                       HorizontalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" MaxWidth="160">
+                                Consulta el clima actual de cualquier ciudad del mundo
+                            </TextBlock>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Tarjeta Divisas -->
+                    <Button Style="{StaticResource FeatureCard}"
+                            Command="{Binding GoToCurrencyCommand}">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="💱" FontSize="42"
+                                       HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                            <TextBlock Text="Divisas" FontSize="18" FontWeight="Bold"
+                                       Foreground="#ECEFF4" HorizontalAlignment="Center"
+                                       Margin="0,0,0,10"/>
+                            <TextBlock FontSize="12" Foreground="#90A4AE"
+                                       HorizontalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" MaxWidth="160">
+                                Convierte monedas con tasas de cambio en tiempo real
+                            </TextBlock>
+                        </StackPanel>
+                    </Button>
+
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Footer con fuentes de datos -->
+            <Border Grid.Row="1" Padding="0,16,0,20">
+                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                    <TextBlock Text="Datos provistos por " FontSize="11" Foreground="#37474F"/>
+                    <TextBlock Text="OpenWeatherMap" FontSize="11" Foreground="#4A6080"/>
+                    <TextBlock Text="  ·  " FontSize="11" Foreground="#37474F"/>
+                    <TextBlock Text="ExchangeRate-API" FontSize="11" Foreground="#4A6080"/>
+                </StackPanel>
+            </Border>
+
+        </Grid>
+    </ScrollViewer>
+</UserControl>
+

@@ -1,0 +1,172 @@
+﻿<UserControl x:Class="ClimaFX.Desktop.Views.CurrencyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border Style="{StaticResource Card}" Margin="22,20,22,8">
+                <StackPanel>
+
+                    <!-- Título de sección -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                        <TextBlock Text="💱" FontSize="18" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                        <TextBlock Text="CONVERSOR DE DIVISAS"
+                                   Style="{StaticResource SectionLabel}"
+                                   Margin="0" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Inputs de conversión -->
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Moneda origen -->
+                        <Grid Grid.Column="0">
+                            <TextBox Style="{StaticResource ModernTextBox}"
+                                     Text="{Binding FromCurrency, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="3" CharacterCasing="Upper"
+                                     KeyDown="CurrencyTextBox_KeyDown"/>
+                            <TextBlock Text="Origen" IsHitTestVisible="False"
+                                       Foreground="{StaticResource TextMuted}"
+                                       FontSize="10" VerticalAlignment="Top" Margin="13,5,0,0"/>
+                        </Grid>
+
+                        <TextBlock Grid.Column="1" Text="→" FontSize="22"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   VerticalAlignment="Center" Margin="10,0"/>
+
+                        <!-- Moneda destino -->
+                        <Grid Grid.Column="2">
+                            <TextBox Style="{StaticResource ModernTextBox}"
+                                     Text="{Binding ToCurrency, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="3" CharacterCasing="Upper"
+                                     KeyDown="CurrencyTextBox_KeyDown"/>
+                            <TextBlock Text="Destino" IsHitTestVisible="False"
+                                       Foreground="{StaticResource TextMuted}"
+                                       FontSize="10" VerticalAlignment="Top" Margin="13,5,0,0"/>
+                        </Grid>
+
+                        <!-- Monto -->
+                        <Grid Grid.Column="4">
+                            <TextBox Style="{StaticResource ModernTextBox}"
+                                     Text="{Binding ConvertAmount, UpdateSourceTrigger=PropertyChanged}"
+                                     KeyDown="CurrencyTextBox_KeyDown"/>
+                            <TextBlock Text="Monto" IsHitTestVisible="False"
+                                       Foreground="{StaticResource TextMuted}"
+                                       FontSize="10" VerticalAlignment="Top" Margin="13,5,0,0"/>
+                        </Grid>
+
+                        <Button Grid.Column="6" Content="Convertir"
+                                Style="{StaticResource PrimaryButton}"
+                                Command="{Binding ConvertCurrencyCommand}"
+                                IsEnabled="{Binding IsLoading, Converter={StaticResource BoolToInvertedBoolConverter}}"/>
+                    </Grid>
+
+                    <!-- Resultado de conversión -->
+                    <Border Background="#1A2940" CornerRadius="9" Padding="18,14"
+                            Margin="0,0,0,20"
+                            Visibility="{Binding ConversionResult, Converter={StaticResource NotEmptyStringToVisibilityConverter}}">
+                        <TextBlock Text="{Binding ConversionResult}"
+                                   FontSize="22" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   HorizontalAlignment="Center"/>
+                    </Border>
+
+                    <!-- Tasas principales -->
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="Tasas principales (base USD)"
+                                       FontSize="12" Foreground="{StaticResource TextMuted}"
+                                       VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="↻ Actualizar tasas"
+                                    Style="{StaticResource GhostButton}"
+                                    Command="{Binding LoadCommonRatesCommand}"
+                                    IsEnabled="{Binding IsLoading, Converter={StaticResource BoolToInvertedBoolConverter}}"/>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding CommonRates}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#1A2940" CornerRadius="8"
+                                            Padding="14,10" Margin="0,0,8,8" MinWidth="72">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Currency}"
+                                                       FontSize="11" FontWeight="Bold"
+                                                       Foreground="{StaticResource AccentBrush}"
+                                                       HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding RateFormatted}"
+                                                       FontSize="14" Foreground="{StaticResource TextPrimary}"
+                                                       HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Estado vacío tasas -->
+                        <TextBlock Foreground="{StaticResource TextMuted}"
+                                   FontSize="12" FontStyle="Italic"
+                                   HorizontalAlignment="Center" Padding="0,14"
+                                   Text="Haz clic en '↻ Actualizar tasas' para ver las tasas de cambio">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasCommonRates}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <!-- Barra de estado interna -->
+        <Border Grid.Row="1" Background="#0A1320" Padding="22,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{Binding StatusMessage}"
+                           Foreground="#607D8B" FontSize="12"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                            Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <ProgressBar IsIndeterminate="True" Width="80" Height="3"
+                                 Foreground="#42A5F5" Background="#1E3A5F" Margin="0,0,8,0"/>
+                    <TextBlock Text="Cargando..." Foreground="#42A5F5" FontSize="11"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
+

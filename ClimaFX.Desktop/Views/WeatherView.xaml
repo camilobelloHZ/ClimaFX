@@ -1,0 +1,166 @@
+﻿<UserControl x:Class="ClimaFX.Desktop.Views.WeatherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border Style="{StaticResource Card}" Margin="22,20,22,8">
+                <StackPanel>
+
+                    <!-- Título de sección -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                        <TextBlock Text="🌤" FontSize="18" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                        <TextBlock Text="INFORMACIÓN CLIMÁTICA"
+                                   Style="{StaticResource SectionLabel}"
+                                   Margin="0" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Fila de búsqueda -->
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" Margin="0,0,10,0">
+                            <TextBox x:Name="CityTextBox"
+                                     Style="{StaticResource ModernTextBox}"
+                                     Text="{Binding SearchCity, UpdateSourceTrigger=PropertyChanged}"
+                                     KeyDown="CityTextBox_KeyDown"/>
+                            <TextBlock Text="Ingresa una ciudad (ej: Bogotá, Madrid, New York)..."
+                                       Foreground="{StaticResource TextMuted}"
+                                       IsHitTestVisible="False"
+                                       VerticalAlignment="Center" Margin="13,0,0,0" FontSize="13">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=CityTextBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+
+                        <Button Grid.Column="1" Content="Buscar Clima"
+                                Style="{StaticResource PrimaryButton}"
+                                Command="{Binding SearchWeatherCommand}"
+                                IsEnabled="{Binding IsLoading, Converter={StaticResource BoolToInvertedBoolConverter}}"/>
+                    </Grid>
+
+                    <!-- Estado vacío -->
+                    <TextBlock Text="Busca una ciudad para ver el clima actual"
+                               Foreground="{StaticResource TextMuted}"
+                               FontSize="13" FontStyle="Italic"
+                               HorizontalAlignment="Center" Padding="0,24"
+                               Visibility="{Binding WeatherCity, Converter={StaticResource EmptyStringToVisibilityConverter}}"/>
+
+                    <!-- Datos del clima -->
+                    <Grid Visibility="{Binding WeatherCity, Converter={StaticResource NotEmptyStringToVisibilityConverter}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Icono + temperatura -->
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,22,0">
+                            <Image Width="90" Height="90"
+                                   Source="{Binding WeatherIconUrl, Converter={StaticResource StringToImageSourceConverter}}"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock Text="{Binding WeatherTemperature}"
+                                       FontSize="42" FontWeight="Light"
+                                       Foreground="{StaticResource TextPrimary}"
+                                       HorizontalAlignment="Center" Margin="0,-4,0,0"/>
+                        </StackPanel>
+
+                        <!-- Ciudad + condición + pastillas -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding WeatherCity}"
+                                       FontSize="22" FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimary}"/>
+                            <TextBlock Text="{Binding WeatherCondition}"
+                                       FontSize="14" Foreground="{StaticResource TextSecondary}"
+                                       Margin="0,4,0,14"/>
+                            <WrapPanel>
+                                <Border Style="{StaticResource Pill}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="💧 " FontSize="12"/>
+                                        <TextBlock Text="{Binding WeatherHumidity}"
+                                                   FontSize="12" Foreground="{StaticResource TextSecondary}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Pill}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="💨 " FontSize="12"/>
+                                        <TextBlock Text="{Binding WeatherWind}"
+                                                   FontSize="12" Foreground="{StaticResource TextSecondary}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Pill}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🌡 " FontSize="12"/>
+                                        <TextBlock Text="{Binding WeatherFeelsLike}"
+                                                   FontSize="12" Foreground="{StaticResource TextSecondary}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Pill}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="⬆ " FontSize="12"/>
+                                        <TextBlock Text="{Binding WeatherPressure}"
+                                                   FontSize="12" Foreground="{StaticResource TextSecondary}"/>
+                                    </StackPanel>
+                                </Border>
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <!-- Min / Max -->
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock Text="MÁX" FontSize="10" Foreground="{StaticResource TextMuted}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding WeatherTempMax}"
+                                       FontSize="20" FontWeight="SemiBold"
+                                       Foreground="#EF9A9A" HorizontalAlignment="Center"/>
+                            <Rectangle Height="1" Width="44" Fill="#1E3A5F" Margin="0,6"/>
+                            <TextBlock Text="MÍN" FontSize="10" Foreground="{StaticResource TextMuted}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding WeatherTempMin}"
+                                       FontSize="20" FontWeight="SemiBold"
+                                       Foreground="#80DEEA" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <!-- Barra de estado interna -->
+        <Border Grid.Row="1" Background="#0A1320" Padding="22,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{Binding StatusMessage}"
+                           Foreground="#607D8B" FontSize="12"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                            Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <ProgressBar IsIndeterminate="True" Width="80" Height="3"
+                                 Foreground="#42A5F5" Background="#1E3A5F" Margin="0,0,8,0"/>
+                    <TextBlock Text="Cargando..." Foreground="#42A5F5" FontSize="11"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
+
